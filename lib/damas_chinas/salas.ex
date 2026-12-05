@@ -21,8 +21,6 @@ defmodule DamasChinas.Salas do
     if sala_existe?(codigo), do: codigo_unico(), else: codigo
   end
 
-
-
   def crear_sala(nombre_jugador, color, modo \\ :clasico) do
     with :ok <- validar_modo(modo),
          :ok <- validar_color(color),

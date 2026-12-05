@@ -5,17 +5,14 @@ defmodule DamasChinasWeb.Vidrio do
   use Phoenix.Component
   import DamasChinasWeb.CoreComponents, only: [icon: 1]
 
-
   def vidrio(oscurecer_fondo \\ true) do
     [
-      "border border-white/25 bg-radial-[ellipse_75%_70%_at_50%_50%] from-[#08061a]/70 via-[#151135]/55 via-60% to-[#5b5190]/35 backdrop-blur-[4px] backdrop-saturate-125 shadow-[0_24px_55px_rgba(5,3,22,0.55),inset_0_1px_0_rgba(255,255,255,0.28),inset_0_0_36px_rgba(200,190,255,0.10)]",
+      "borde-vivo border border-white/25 bg-radial-[ellipse_75%_70%_at_50%_50%] from-[#08061a]/70 via-[#151135]/55 via-60% to-[#5b5190]/35 backdrop-blur-[4px] backdrop-saturate-125 shadow-[0_24px_55px_rgba(5,3,22,0.55),inset_0_1px_0_rgba(255,255,255,0.28),inset_0_0_36px_rgba(200,190,255,0.10)]",
       oscurecer_fondo && "backdrop-brightness-35"
     ]
   end
 
-
   @colores %{
-
     verde:
       "border-limon-300/60 from-limon-500/95 via-limon-500/60 to-limon-700/25 shadow-[0_8px_24px_rgba(96,196,49,0.4),inset_0_1px_0_rgba(255,255,255,0.45),inset_0_0_18px_rgba(255,255,255,0.10)]",
     celeste:
@@ -34,8 +31,7 @@ defmodule DamasChinasWeb.Vidrio do
   }
 
   # Lo que comparten todos los botones
-  @base "flex items-center border bg-radial font-extrabold text-white backdrop-blur-md text-shadow-[0_1px_2px_rgba(0,0,0,0.35)] transition duration-150 enabled:hover:-translate-y-0.5 enabled:hover:brightness-115 enabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
-
+  @base "group brillo flex items-center border bg-radial font-extrabold text-white backdrop-blur-md text-shadow-[0_1px_2px_rgba(0,0,0,0.35)] transition duration-200 ease-out enabled:hover:-translate-y-1 enabled:hover:brightness-115 enabled:active:translate-y-0 enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60"
 
   attr :color, :atom, values: [:verde, :violeta, :celeste, :oscuro], default: :oscuro
   attr :tamano, :atom, values: [:grande, :chico, :pastilla], default: :grande
@@ -48,22 +44,27 @@ defmodule DamasChinasWeb.Vidrio do
 
   def boton_vidrio(assigns) do
     assigns =
-      assign(assigns, clases: [@base, Map.fetch!(@tamanos, assigns.tamano), Map.fetch!(@colores, assigns.color)])
+      assign(assigns,
+        clases: [@base, Map.fetch!(@tamanos, assigns.tamano), Map.fetch!(@colores, assigns.color)]
+      )
 
     ~H"""
     <button type={@type} class={[@clases, @class]} {@rest}>
       <span
         :if={@icono}
-        class="grid size-9 shrink-0 place-items-center rounded-xl bg-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]"
+        class="grid size-9 shrink-0 place-items-center rounded-xl bg-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-110 group-hover:-rotate-8"
       >
         <.icon name={@icono} class="size-5" />
       </span>
-      {render_slot(@inner_block)}
-      <.icon :if={@flecha} name="hero-chevron-right" class="ml-auto size-5 opacity-85" />
+       {render_slot(@inner_block)}
+      <.icon
+        :if={@flecha}
+        name="hero-chevron-right"
+        class="ml-auto size-5 opacity-85 transition-transform duration-300 group-hover:translate-x-1"
+      />
     </button>
     """
   end
-
 
   @doc "Input de texto oscuro'"
   def campo do
@@ -77,6 +78,39 @@ defmodule DamasChinasWeb.Vidrio do
 
   @doc "Boton cuadrado pequeño -> flecha."
   def boton_icono do
-    "grid size-10 shrink-0 place-items-center rounded-xl bg-white/10 transition hover:bg-white/20"
+    "grid size-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/10 transition duration-200 hover:scale-110 hover:bg-white/20 active:scale-95"
+  end
+
+  # Particulas con valores fijos (iguales en servidor y cliente)
+  @particulas (for i <- 0..17 do
+                 %{
+                   x: rem(i * 37 + 11, 100),
+                   t: 3 + rem(i * 7, 5),
+                   dur: 14 + rem(i * 5, 13),
+                   delay: -rem(i * 3, 20),
+                   deriva: rem(i * 13, 60) - 30
+                 }
+               end)
+
+  @doc """
+  Capa decorativa animada: auroras de color y particulas de luz que suben.
+  Va encima del fondo y debajo del contenido.
+  """
+  def ambiente(assigns) do
+    assigns = assign(assigns, :particulas, @particulas)
+
+    ~H"""
+    <div class="ambiente" aria-hidden="true">
+      <div class="aurora aurora-1"></div>
+      <div class="aurora aurora-2"></div>
+      <div class="aurora aurora-3"></div>
+      <span
+        :for={p <- @particulas}
+        class="particula"
+        style={"--x: #{p.x}%; --t: #{p.t}px; --dur: #{p.dur}s; --delay: #{p.delay}s; --deriva: #{p.deriva}px;"}
+      >
+      </span>
+    </div>
+    """
   end
 end

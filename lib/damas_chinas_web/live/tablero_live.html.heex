@@ -3,27 +3,21 @@
     id="tablero-session"
     phx-hook="JugadorSession"
     data-codigo={@codigo}
-    class="fixed inset-0 grid place-items-center overflow-y-auto bg-[#0b0a24] p-4 font-nunito text-white"
+    class="game-shell"
   >
-    <%!-- Fondo --%>
-    <div class="pointer-events-none fixed inset-0 bg-[url('/images/fondo.webp')] bg-cover bg-center">
-    </div>
-    <div class="pointer-events-none fixed inset-0 bg-[#08061e]/45"></div>
+    <div class="game-background"></div>
+    <.ambiente />
+    <div class="game-canvas">
+      <header class="game-header animate-aparecer">
+        <div class="game-brand">
+          <img src={~p"/images/tablero2.png"} alt="Tablero de damas chinas" />
+          <div class="min-w-0">
+            <p class="game-title-kicker">Sala {@codigo}</p>
 
-    <div class={[
-      vidrio(),
-      "relative w-full max-w-4xl animate-emerger rounded-3xl p-6 sm:p-8"
-    ]}>
-      <%!-- Encabezado --%>
-      <header class="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p class="text-[0.65rem] font-extrabold tracking-[0.18em] text-white/55 uppercase">
-            Sala {@codigo}
-          </p>
-          <h1 class="bg-linear-to-b from-white via-violet-100 via-40% to-purple-400 bg-clip-text font-display text-4xl font-extrabold text-transparent sm:text-5xl">
-            Damas Chinas
-          </h1>
+            <h1>Damas Chinas</h1>
+          </div>
         </div>
+
         <.boton_vidrio
           id="tablero-volver-lobby"
           disabled={is_nil(@jugador_id)}
@@ -31,22 +25,25 @@
           icono="hero-arrow-uturn-left"
           phx-click="volver_lobby"
         >
-          Volver al lobby
+          <span class="hidden sm:inline">Volver al lobby</span>
         </.boton_vidrio>
       </header>
 
-      <div class="mt-6 grid items-center gap-6 sm:grid-cols-[1fr_16rem]">
-        <div class="min-w-0">
+      <div class={[
+        vidrio(),
+        "flex flex-1 animate-emerger flex-col gap-4 rounded-3xl p-3 sm:p-5 lg:grid lg:min-h-0 lg:grid-cols-[1fr_280px] lg:gap-5"
+      ]}>
+        <div class="tablero-zona">
           <div
             id="tablero-estrella"
             role="group"
             aria-label="Tablero de damas chinas"
-            class="tablero-estrella mx-auto w-full max-w-[32rem]"
+            phx-hook="TableroAnimado"
+            phx-mounted={JS.transition("entrando", time: 1400)}
+            class="tablero-estrella"
           >
             <%= for fila <- @filas, {x, y} = posicion <- fila do %>
-              <% ficha = @tablero[posicion] %>
-              <% destino? = MapSet.member?(@destinos, posicion) %>
-              <% propia? =
+              <% ficha = @tablero[posicion] %> <% destino? = MapSet.member?(@destinos, posicion) %> <% propia? =
                 ficha && @fase == :jugando && @jugador_id == ficha.id &&
                   match?(%{id: id} when id == ficha.id, @turno_jugador) %>
               <button
@@ -56,6 +53,7 @@
                 phx-value-x={x}
                 phx-value-y={y}
                 disabled={!(propia? || destino?)}
+                data-ficha={ficha && ficha.id}
                 aria-label={etiqueta_casilla(ficha, destino?, x, y)}
                 aria-pressed={if(propia?, do: to_string(@seleccion == posicion))}
                 class={[
@@ -71,56 +69,142 @@
           </div>
         </div>
 
-        <%!-- Jugadores --%>
-        <div>
-          <p class={etiqueta()}>Jugadores</p>
-          <ul id="tablero-jugadores" class="space-y-2">
-            <li
-              :for={jugador <- @jugadores}
-              id={"tablero-jugador-#{jugador.id}"}
-              class={[
-                "flex items-center gap-3 rounded-xl border px-3 py-2.5",
-                if(@fase == :jugando && @turno_jugador && @turno_jugador.id == jugador.id,
-                  do: "border-limon-300/60 bg-limon-500/15",
-                  else: "border-white/15 bg-[#060416]/45"
-                )
-              ]}
-            >
-              <span
-                class={[
-                  "size-5 shrink-0 rounded-full shadow-[inset_0_1px_2px_rgba(255,255,255,0.5)]",
-                  "border border-white/25"
-                ]}
-                style={"background-color: #{Colores.hex(jugador.color)};"}
-              >
-              </span>
-              <span class="flex-1 truncate font-bold">{jugador.nombre}</span>
-              <span :if={jugador.id == @jugador_id} class="text-xs font-semibold text-white/55">
-                (tú)
-              </span>
-            </li>
-          </ul>
+        <aside class="flex min-h-0 flex-col gap-3 rounded-2xl border border-white/15 bg-[#060416]/35 p-3 sm:p-4">
           <div
             id="tablero-estado"
             role="status"
-            class="mt-4 text-sm leading-relaxed text-white/80"
+            class={[
+              "overflow-hidden rounded-xl border px-3 py-3 text-sm leading-relaxed transition-colors duration-500",
+              if(@turno_jugador && @turno_jugador.id == @jugador_id && !@ganador,
+                do:
+                  "border-limon-300/50 bg-limon-500/20 text-white shadow-[0_0_24px_rgba(96,196,49,0.25)]",
+                else: "border-white/12 bg-white/8 text-white/80"
+              )
+            ]}
           >
-            <%= cond do %>
-              <% @ganador -> %>
-                <strong>{@ganador.nombre} ganó la partida.</strong>
-              <% @fase == :finalizada -> %>
-                La partida terminó porque quedó un solo jugador.
-              <% @turno_jugador && @turno_jugador.id == @jugador_id -> %>
-                <strong>Tu turno.</strong>
-                {if(@seleccion,
-                  do: "Elige una casilla resaltada.",
-                  else: "Selecciona una de tus fichas."
-                )}
-              <% @turno_jugador -> %>
-                Turno de <strong>{@turno_jugador.nombre}</strong>.
-            <% end %>
+            <div
+              id={"tablero-estado-#{(@turno_jugador && @turno_jugador.id) || "fin"}-#{@fase}"}
+              class="flex animate-deslizar items-center gap-2.5"
+            >
+              <%= cond do %>
+                <% @ganador -> %>
+                  <.icon name="hero-trophy-solid" class="size-5 shrink-0 text-amber-300" />
+                  <span><strong>{@ganador.nombre} ganó la partida.</strong></span>
+                <% @fase == :finalizada -> %>
+                  <.icon name="hero-flag-solid" class="size-5 shrink-0 text-white/70" />
+                  <span>La partida terminó porque quedó un solo jugador.</span>
+                <% @turno_jugador && @turno_jugador.id == @jugador_id -> %>
+                  <.icon
+                    name="hero-sparkles-solid"
+                    class="size-5 shrink-0 animate-pulse text-limon-300"
+                  />
+                  <span>
+                    <strong>Tu turno.</strong> {if(@seleccion,
+                      do: "Elige una casilla resaltada.",
+                      else: "Selecciona una de tus fichas."
+                    )}
+                  </span>
+                <% @turno_jugador -> %>
+                  <span
+                    class="size-3 shrink-0 animate-pulse rounded-full"
+                    style={"background-color: #{Colores.hex(@turno_jugador.color)};"}
+                  >
+                  </span> <span>Turno de <strong>{@turno_jugador.nombre}</strong>.</span>
+                <% true -> %>
+              <% end %>
+            </div>
           </div>
+
+          <p class={[etiqueta(), "mb-0"]}>Jugadores</p>
+
+          <ul
+            id="tablero-jugadores"
+            class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:overflow-x-visible lg:overflow-y-auto lg:px-0"
+          >
+            <li
+              :for={{jugador, i} <- Enum.with_index(@jugadores)}
+              id={"tablero-jugador-#{jugador.id}"}
+              class={[
+                "flex shrink-0 animate-deslizar items-center gap-3 rounded-xl border px-3 py-2.5 transition-all duration-500",
+                if(@fase == :jugando && @turno_jugador && @turno_jugador.id == jugador.id,
+                  do: "turno-activo",
+                  else: "border-white/15 bg-[#060416]/45"
+                )
+              ]}
+              style={"animation-delay: #{200 + i * 80}ms"}
+            >
+              <span
+                class="turno-dot size-5 shrink-0 rounded-full border border-white/25 shadow-[inset_0_1px_2px_rgba(255,255,255,0.5)]"
+                style={"background-color: #{Colores.hex(jugador.color)};"}
+              >
+              </span>
+              <span class="max-w-32 flex-1 truncate font-bold lg:max-w-none">
+                {jugador.nombre}
+              </span>
+              <span :if={jugador.id == @jugador_id} class="text-xs font-semibold text-white/55">
+                (tú)
+              </span>
+              <.icon
+                :if={@fase == :jugando && @turno_jugador && @turno_jugador.id == jugador.id}
+                name="hero-play-solid"
+                class="size-3.5 shrink-0 text-limon-300"
+              />
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+
+    <%!-- Pantalla de victoria --%>
+    <div
+      :if={@fase == :finalizada}
+      id="tablero-victoria"
+      class="fixed inset-0 z-40 grid animate-[emerger_400ms_ease-out_both] place-items-center overflow-hidden bg-[#060416]/60 p-4 backdrop-blur-sm"
+    >
+      <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+        <span
+          :for={c <- confeti()}
+          class="confeti"
+          style={"--x: #{c.x}%; --c: #{c.color}; --dur: #{c.dur}s; --delay: #{c.delay}s; --deriva: #{c.deriva}px; --giro-final: #{c.giro}deg;"}
+        >
+        </span>
+      </div>
+
+      <div class={[
+        vidrio(false),
+        "relative w-full max-w-sm animate-pop rounded-3xl p-6 text-center sm:p-8"
+      ]}>
+        <div class="animar-trofeo mx-auto grid size-20 place-items-center rounded-full bg-linear-to-b from-amber-200 to-amber-500 shadow-[0_0_40px_rgba(251,191,36,0.6)]">
+          <.icon name="hero-trophy-solid" class="size-11 text-amber-900" />
         </div>
+
+        <p class="mt-5 text-xs font-extrabold tracking-[0.2em] text-white/55 uppercase">
+          Fin de la partida
+        </p>
+
+        <h2 class="texto-brillante mt-1 font-titulo text-3xl font-bold">
+          {cond do
+            @ganador && @ganador.id == @jugador_id -> "¡Ganaste!"
+            @ganador -> "¡Ganó #{@ganador.nombre}!"
+            true -> "Partida terminada"
+          end}
+        </h2>
+
+        <p :if={@ganador} class="mt-2 text-sm text-white/70">
+          Llevó todas sus fichas a la punta contraria.
+        </p>
+
+        <.boton_vidrio
+          id="tablero-victoria-lobby"
+          color={:verde}
+          tamano={:pastilla}
+          icono="hero-arrow-uturn-left"
+          disabled={is_nil(@jugador_id)}
+          class="mt-6 w-full"
+          phx-click="volver_lobby"
+        >
+          Volver al lobby
+        </.boton_vidrio>
       </div>
     </div>
   </section>

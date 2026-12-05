@@ -20,7 +20,6 @@ defmodule DamasChinasWeb.Inicio.SalaForm do
       ]}
     >
       <.encabezado modo={@modo} />
-
       <div class="grid flex-1 grid-cols-2 gap-7 movil:flex movil:flex-col movil:gap-3">
         <%!-- Columna izquierda--%>
         <div class="flex flex-col gap-4 movil:gap-3">
@@ -61,18 +60,15 @@ defmodule DamasChinasWeb.Inicio.SalaForm do
             </div>
           </.form>
         </div>
-
         <%!-- Columna derecha --%>
         <div class="flex flex-col">
           <.elegir_color colores={@colores} color={@color} />
-
           <p
             :if={@error}
             id="inicio-error"
-            class="mt-3 flex items-center gap-2.5 rounded-xl border border-red-500/45 bg-red-500/20 px-4 py-2.5 text-sm font-semibold text-red-200"
+            class="mt-3 flex animate-[aparecer_400ms_ease-out_both] items-center gap-2.5 rounded-xl border border-red-500/45 bg-red-500/20 px-4 py-2.5 text-sm font-semibold text-red-200"
           >
-            <.icon name="hero-exclamation-triangle" class="size-4 shrink-0" />
-            {@error}
+            <.icon name="hero-exclamation-triangle" class="size-4 shrink-0" /> {@error}
           </p>
 
           <.boton_vidrio
@@ -81,7 +77,7 @@ defmodule DamasChinasWeb.Inicio.SalaForm do
             form="inicio-player-form"
             color={:verde}
             icono="hero-play-solid"
-            class="mt-auto justify-center movil:mt-4"
+            class="latido mt-auto justify-center movil:mt-4"
           >
             {if @modo == :crear, do: "Crear sala", else: "Unirse al lobby"}
           </.boton_vidrio>
@@ -137,7 +133,7 @@ defmodule DamasChinasWeb.Inicio.SalaForm do
         data-color={color}
         aria-pressed={to_string(@color == color)}
         class={[
-          "flex flex-col items-center gap-1 rounded-xl border py-2 transition duration-150 hover:-translate-y-0.5",
+          "group flex flex-col items-center gap-1 rounded-xl border py-2 transition duration-200 hover:-translate-y-1 active:scale-95",
           if(@color == color,
             do:
               "border-white/75 bg-white/20 shadow-[0_0_0_2px_rgba(96,196,49,0.75),0_4px_16px_rgba(0,0,0,0.35)]",
@@ -146,11 +142,11 @@ defmodule DamasChinasWeb.Inicio.SalaForm do
         ]}
       >
         <span class={[
-          "size-9 rounded-full bg-radial-[at_36%_28%] via-45% shadow-[0_4px_10px_rgba(0,0,0,0.35),inset_0_1px_2px_rgba(255,255,255,0.5)] movil:size-8",
-          degradado(color)
+          "size-9 rounded-full bg-radial-[at_36%_28%] via-45% shadow-[0_4px_10px_rgba(0,0,0,0.35),inset_0_1px_2px_rgba(255,255,255,0.5)] transition-transform duration-300 group-hover:scale-110 movil:size-8",
+          degradado(color),
+          @color == color && "animate-pop ring-2 ring-white/80 ring-offset-2 ring-offset-transparent"
         ]}>
-        </span>
-        <span class="text-[9px] font-bold text-white/75">{nombre(color)}</span>
+        </span> <span class="text-[9px] font-bold text-white/75">{nombre(color)}</span>
       </button>
     </div>
     """

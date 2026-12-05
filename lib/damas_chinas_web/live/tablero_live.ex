@@ -116,7 +116,25 @@ defmodule DamasChinasWeb.TableroLive do
 
   defp estilo_casilla({x, y}, ficha, punta) do
     color = if ficha, do: Colores.hex(ficha.color), else: Colores.hex(punta) || "#9f7145"
-    "--casilla-x: #{50 + x * 3.58}%; --casilla-y: #{6 + y * 5.5}%; --casilla-color: #{color};"
+    retraso = y * 45 + abs(x) * 8
+
+    "--casilla-x: #{50 + x * 3.58}%; --casilla-y: #{6 + y * 5.5}%; --casilla-color: #{color}; --d: #{retraso}ms;"
+  end
+
+  @confeti_colores ~w(#ef4444 #3b82f6 #60c431 #f59e0b #9333ea #f97316 #f0abfc #67e8f9)
+
+  # Piezas de confeti para la pantalla de victoria (valores fijos, sin azar)
+  defp confeti do
+    for i <- 0..41 do
+      %{
+        x: rem(i * 29 + 7, 100),
+        color: Enum.at(@confeti_colores, rem(i, length(@confeti_colores))),
+        dur: 3 + rem(i * 7, 4),
+        delay: -rem(i * 11, 50) / 10,
+        deriva: rem(i * 17, 160) - 80,
+        giro: 360 + rem(i * 53, 720)
+      }
+    end
   end
 
   defp etiqueta_casilla(ficha, destino?, x, y) do

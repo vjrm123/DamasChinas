@@ -26,10 +26,13 @@
       DamasChinasWeb.Inicio.Mapas.obtener(@mapa).filtro
     ]}>
     </div>
+
     <div class="pointer-events-none absolute inset-0 bg-linear-to-r from-[#08061e]/55 via-[#08061e]/10 via-45% to-[#08061e]/20">
     </div>
+
     <div class="pointer-events-none absolute inset-0 bg-linear-to-t from-[#08061e]/60 to-transparent to-40%">
     </div>
+    <.ambiente />
 
     <%!--
       LIENZO de tamaño fijo: 1152×648 en PC y 400×780 en celular.
@@ -43,11 +46,9 @@
     >
       <div class="flex h-full animate-emerger flex-col gap-4 px-10 py-6 movil:gap-3 movil:px-5 movil:py-5">
         <.cabecera />
-
         <div class="grid min-h-0 flex-1 grid-cols-[340px_1fr] gap-9 movil:flex movil:flex-col movil:gap-3">
           <%!-- Columna izquierda --%>
           <.menu_principal modo={@modo} visible_en_movil={@menu_movil and is_nil(@modo)} />
-
           <%!-- Columna derecha (en celular se oculta mientras se ve el menú) --%>
           <div class={[
             "flex min-h-0 flex-col gap-4 movil:flex-1 movil:gap-3",
@@ -57,10 +58,7 @@
               "relative min-h-0 flex-1",
               if(@modo, do: "movil:mt-0", else: "movil:mt-12")
             ]}>
-              <.panda oculto_en_movil={not is_nil(@modo)} />
-
-              <.bienvenida :if={is_nil(@modo)} />
-
+              <.panda oculto_en_movil={not is_nil(@modo)} /> <.bienvenida :if={is_nil(@modo)} />
               <.sala_form
                 :if={@modo}
                 modo={@modo}
@@ -70,13 +68,11 @@
                 error={@error}
               />
             </div>
-
             <.tarjetas_info mapa={@mapa} />
           </div>
         </div>
       </div>
     </div>
-
     <.ayuda :if={@ayuda} />
   </section>
 </Layouts.app>

@@ -37,6 +37,7 @@ defmodule DamasChinasWeb.Inicio.MenuPrincipal do
         color={:verde}
         icono="hero-plus"
         flecha
+        class="animate-deslizar [animation-delay:160ms]"
         phx-click="modo_crear"
       >
         Crear sala
@@ -47,6 +48,7 @@ defmodule DamasChinasWeb.Inicio.MenuPrincipal do
         color={:celeste}
         icono="hero-user-group"
         flecha
+        class="animate-deslizar [animation-delay:240ms]"
         phx-click="modo_unirse"
       >
         Unirse a sala
@@ -54,11 +56,24 @@ defmodule DamasChinasWeb.Inicio.MenuPrincipal do
 
       <div class="my-2 h-px bg-white/12"></div>
 
-      <.boton_vidrio :if={@modo} id="inicio-volver-menu" icono="hero-home" flecha phx-click="volver">
+      <.boton_vidrio
+        :if={@modo}
+        id="inicio-volver-menu"
+        icono="hero-home"
+        flecha
+        class="animate-deslizar"
+        phx-click="volver"
+      >
         Inicio
       </.boton_vidrio>
 
-      <.boton_vidrio id="inicio-reglas" icono="hero-book-open" flecha phx-click="abrir_ayuda">
+      <.boton_vidrio
+        id="inicio-reglas"
+        icono="hero-book-open"
+        flecha
+        class="animate-deslizar [animation-delay:320ms]"
+        phx-click="abrir_ayuda"
+      >
         Reglas del juego
       </.boton_vidrio>
     </nav>

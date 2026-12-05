@@ -1,11 +1,9 @@
 defmodule DamasChinas.GameServer do
-  @moduledoc "Un proceso por sala que valida jugadas y publica el estado de la partida."
   use GenServer, restart: :transient
   require Logger
 
   alias DamasChinas.{Board, Estado, Reglas}
 
-  # Damas Chinas: una punta de la estrella por jugador
   @max_jugadores 6
   @timeout_sala :timer.minutes(60)
 
@@ -138,7 +136,6 @@ defmodule DamasChinas.GameServer do
     {:stop, :normal, estado}
   end
 
-  # ── Helpers privados ─────────────────────────────────────────────
 
   defp via(codigo), do: {:via, Registry, {DamasChinas.SalaRegistry, codigo}}
 
@@ -161,13 +158,11 @@ defmodule DamasChinas.GameServer do
     nuevo
   end
 
-  # Si se fue el anfitrión, el siguiente jugador pasa a serlo
   defp pasar_host(%{jugadores: [nuevo_host | _]} = estado, true),
     do: %{estado | host_id: nuevo_host.id}
 
   defp pasar_host(estado, _), do: estado
 
-  # Si se fue alguien antes del jugador en turno, el índice se corre uno
   defp ajustar_turno(%{fase: :jugando} = estado, idx) when is_integer(idx) do
     cond do
       estado.jugadores == [] -> %{estado | turno_idx: 0}
@@ -178,10 +173,14 @@ defmodule DamasChinas.GameServer do
 
   defp ajustar_turno(estado, _), do: estado
 
-  # Con un solo jugador la partida ya no puede seguir
   defp terminar_si_queda_uno(%{fase: :jugando, jugadores: jugadores} = estado)
        when length(jugadores) <= 1,
-       do: %{estado | fase: :finalizada, turno_idx: 0}
+       do: %{
+         estado
+         | fase: :finalizada,
+           turno_idx: 0,
+           ganador_id: List.first(jugadores) && hd(jugadores).id
+       }
 
   defp terminar_si_queda_uno(estado), do: estado
 

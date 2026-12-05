@@ -88,33 +88,42 @@ defmodule DamasChinasWeb.LobbyLive do
   def puede_iniciar?(estado),
     do: length(estado.jugadores) >= 2 && estado.fase == :esperando
 
-  def render_jugador_card(jugador, host_id, color_hex) do
-    assigns = %{jugador: jugador, host_id: host_id, color_hex: color_hex}
+  def render_jugador_card(jugador, host_id, color_hex, indice \\ 0) do
+    assigns = %{
+      jugador: jugador,
+      host_id: host_id,
+      color: Map.fetch!(color_hex, jugador.color),
+      indice: indice
+    }
 
     ~H"""
     <div
       id={"lobby-jugador-#{@jugador.id}"}
-      class="rounded-2xl px-5 py-4 transition-all duration-200"
-      style="background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.35);"
+      class="group relative animate-pop overflow-hidden rounded-2xl border border-white/20 bg-[#060416]/45 px-4 py-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.10)] transition-all duration-300 hover:-translate-y-1 hover:border-white/40 sm:px-5 sm:py-4"
+      style={"animation-delay: #{@indice * 70}ms; --jugador: #{@color};"}
     >
-      <div class="flex items-center gap-4">
+      <div class="pointer-events-none absolute -top-10 -left-10 size-32 rounded-full bg-(--jugador) opacity-20 blur-2xl transition-opacity duration-300 group-hover:opacity-40">
+      </div>
+
+      <div class="relative flex items-center gap-4">
         <span
-          class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-sm font-extrabold text-white"
-          style={"background-color: #{Map.fetch!(@color_hex, @jugador.color)}; box-shadow: 0 4px 14px rgba(0,0,0,0.35);"}
+          class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-lg font-extrabold text-white transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
+          style={"background: linear-gradient(140deg, color-mix(in srgb, #{@color} 70%, white), #{@color} 55%, color-mix(in srgb, #{@color} 70%, black)); box-shadow: 0 6px 18px color-mix(in srgb, #{@color} 45%, transparent), inset 0 1px 0 rgba(255,255,255,0.45);"}
         >
           {String.first(@jugador.nombre) |> String.upcase()}
         </span>
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2">
-            <p class="truncate text-base font-extrabold text-white">
-              {@jugador.nombre}
-            </p>
-            <.icon
+            <p class="truncate text-base font-extrabold text-white">{@jugador.nombre}</p>
+
+            <span
               :if={@jugador.id == @host_id}
-              name="hero-star-solid"
-              class="size-4 shrink-0 text-amber-400"
-            />
+              class="flex shrink-0 items-center gap-1 rounded-full bg-amber-400/15 px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-amber-300 uppercase"
+            >
+              <.icon name="hero-star-solid" class="size-3" /> Anfitrión
+            </span>
           </div>
+
           <p class="text-sm font-semibold capitalize text-white/45">
             {Atom.to_string(@jugador.color)}
           </p>

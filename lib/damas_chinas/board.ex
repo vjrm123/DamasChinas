@@ -1,5 +1,4 @@
 defmodule DamasChinas.Board do
-  @moduledoc "Geometría de la estrella y ocupación de sus 121 casillas."
 
   @anchos [1, 2, 3, 4, 13, 12, 11, 10, 9, 10, 11, 12, 13, 4, 3, 2, 1]
   @filas (for {ancho, y} <- Enum.with_index(@anchos) do

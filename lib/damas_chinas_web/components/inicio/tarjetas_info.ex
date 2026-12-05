@@ -27,10 +27,9 @@ defmodule DamasChinasWeb.Inicio.TarjetasInfo do
     ~H"""
     <div class={[
       vidrio(),
-      "flex items-center gap-2.5 rounded-2xl px-2 movil:gap-1 movil:rounded-xl movil:px-1"
+      "flex items-center gap-2.5 rounded-2xl px-2 transition duration-300 hover:-translate-y-1 movil:gap-1 movil:rounded-xl movil:px-1"
     ]}>
       <.flechita icono="hero-chevron-left" evento="mapa_anterior" etiqueta="Mapa anterior" />
-
       <%!-- El id cambia con el mapa --%>
       <div
         id={"mapa-miniatura-#{@mapa}"}
@@ -46,6 +45,7 @@ defmodule DamasChinasWeb.Inicio.TarjetasInfo do
         class="min-w-0 flex-1 animate-emerger leading-tight movil:text-center"
       >
         <p class="text-xs font-semibold text-white/60 movil:text-[10px]">Mapa actual</p>
+
         <p class="truncate text-[15px] font-extrabold movil:text-[11px] movil:whitespace-normal">
           {@actual.nombre}
         </p>
@@ -61,7 +61,6 @@ defmodule DamasChinasWeb.Inicio.TarjetasInfo do
           </span>
         </div>
       </div>
-
       <.flechita icono="hero-chevron-right" evento="mapa_siguiente" etiqueta="Mapa siguiente" />
     </div>
     """
@@ -77,7 +76,7 @@ defmodule DamasChinasWeb.Inicio.TarjetasInfo do
       type="button"
       phx-click={@evento}
       aria-label={@etiqueta}
-      class="grid h-[54px] w-7 shrink-0 place-items-center rounded-lg border border-white/20 bg-white/10 transition hover:bg-white/25 active:scale-95 movil:h-10 movil:w-5"
+      class="grid h-[54px] w-7 shrink-0 place-items-center rounded-lg border border-white/20 bg-white/10 transition hover:scale-110 hover:bg-white/25 active:scale-90 movil:h-10 movil:w-5"
     >
       <.icon name={@icono} class="size-4" />
     </button>
@@ -94,13 +93,14 @@ defmodule DamasChinasWeb.Inicio.TarjetasInfo do
     ~H"""
     <div class={[
       vidrio(),
-      "flex items-center gap-3 rounded-2xl px-4 movil:flex-col movil:justify-center movil:gap-0.5 movil:rounded-xl movil:px-1.5 movil:text-center"
+      "group flex items-center gap-3 rounded-2xl px-4 transition duration-300 hover:-translate-y-1 movil:flex-col movil:justify-center movil:gap-0.5 movil:rounded-xl movil:px-1.5 movil:text-center"
     ]}>
-      <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-white/12 movil:hidden">
+      <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-white/12 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6 movil:hidden">
         <.icon name={@icono} class="size-6" />
       </span>
       <div class="leading-tight">
         <p class="text-xs font-semibold text-white/60 movil:text-[10px]">{@titulo}</p>
+
         <p class="text-[15px] font-extrabold movil:text-[11px]">{@valor}</p>
       </div>
     </div>
